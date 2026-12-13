@@ -595,6 +595,22 @@ def test_feature_table_from_layer_with_num_data_only():
     assert feature_table.defaults.shape == (1, 0)
 
 
+@pytest.mark.parametrize('num_data', [None, 0])
+def test_feature_table_from_layer_with_defaults_only(num_data):
+    defaults = {'label': ['cat'], 'confidence': 0.5, 'count': 1}
+    feature_table = _FeatureTable.from_layer(
+        feature_defaults=defaults, num_data=num_data
+    )
+    assert feature_table.values.shape == (0, 3)
+
+    feature_table.resize(2)
+
+    expected = pd.DataFrame(
+        {'label': ['cat'] * 2, 'confidence': [0.5] * 2, 'count': [1] * 2}
+    )
+    pd.testing.assert_frame_equal(feature_table.values, expected)
+
+
 def test_feature_table_from_layer_with_empty_int_features():
     feature_table = _FeatureTable.from_layer(
         features={'a': np.empty(0, dtype=np.int64)}

@@ -1024,6 +1024,9 @@ class _FeatureTable:
         num_data: int | None = None,
         defaults: dict[str, Any] | pd.DataFrame | None = None,
     ) -> None:
+        if values is None and defaults is not None and not num_data:
+            # No data yet, so use empty columns with the types of the defaults.
+            values = pd.DataFrame(defaults, index=range(1)).iloc[:0]
         self._values = _validate_features(values, num_data=num_data)
         self._defaults = _validate_feature_defaults(defaults, self._values)
 
